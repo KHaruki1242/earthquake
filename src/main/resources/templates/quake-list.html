@@ -55,19 +55,26 @@
                     <th style="width: 100px; text-align: center;">最大震度</th>
                 </tr>
             </thead>
-            <tbody>
-                <tr th:each="q : ${quakes}" th:classappend="${q.maxIntensity >= 4} ? 'warning-highlight' : ''">
-                    <td class="time-cell" th:text="${#temporals.format(q.occurrenceTime, 'yyyy/MM/dd HH:mm:ss')}"></td>
-                    <td class="epicenter-cell" th:text="${q.epicenter}"></td>
-                    <td th:text="${q.magnitude}"></td>
-                    <td style="text-align: center;">
-                        <span class="intensity-badge" 
-                              th:classappend="${q.maxIntensity >= 4} ? 'warning-badge' : ''"
-                              th:text="'震度' + ${q.maxIntensity}">
-                        </span>
-                    </td>
-                </tr>
-            </tbody>
+			<tbody>
+			                <tr th:each="q : ${quakes}" th:classappend="${q.maxIntensity >= 4} ? 'warning-highlight' : ''">
+			                    <td class="time-cell" th:text="${#temporals.format(q.occurrenceTime, 'yyyy/MM/dd HH:mm:ss')}"></td>
+			                    
+			                    <td class="epicenter-cell">
+			                        <span th:if="${q.epicenter == null or q.epicenter == '' or q.epicenter == '不明'}" style="color: #9ca3af; font-style: italic;">遠地地震（震源地不明）</span>
+			                        <a th:if="${q.epicenter != null and q.epicenter != '' and q.epicenter != '不明'}" 
+			                           th:href="@{/quake/detail/{id}(id=${q.id})}" th:text="${q.epicenter}" style="color: #007bff; text-decoration: none;"></a>
+			                    </td>
+			                    
+			                    <td th:text="${q.magnitude == null or q.magnitude <= -1.0} ? '不明' : ${q.magnitude}"></td>
+			                    
+			                    <td style="text-align: center;">
+			                        <span class="intensity-badge" 
+			                              th:classappend="${q.maxIntensity >= 4} ? 'warning-badge' : ''"
+			                              th:text="'震度' + ${q.maxIntensity}">
+			                        </span>
+			                    </td>
+			                </tr>
+			            </tbody>
         </table>
     </div>
 </body>

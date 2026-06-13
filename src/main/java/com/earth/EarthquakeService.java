@@ -63,13 +63,25 @@ public class EarthquakeService {
                 // 4. 最大震度の取得 (P2P地震情報では10, 20, 30... というコード値で返るため簡易変換)
                 Integer maxScaleCode = (Integer) earthQuakeInfo.get("maxScale");
                 int maxIntensity = convertScaleCodeToIntensity(maxScaleCode);
-
+                
+             // 重複ブロックチェック (Aの対応)
+                if (earthquakeRepository.existsByOccurrenceTimeAndEpicenter(occurrenceTime, epicenter)) {
+                    System.out.println("⏩ スキップ: すでに保存済みの地震です (" + epicenter + ")");
+                    continue;
+                }
+                
                 // 5. Entityの組み立てと保存
                 Earthquake earthquake = new Earthquake();
                 earthquake.setOccurrenceTime(occurrenceTime);
                 earthquake.setEpicenter(epicenter);
                 earthquake.setMagnitude(magnitude);
                 earthquake.setMaxIntensity(maxIntensity);
+                
+                Object pointsObj = quakeData.get("points");
+                if (pointsObj != null) {
+                    earthquake.setDetailJson(pointsObj.toString());
+                }
+                
 
                 earthquakeRepository.save(earthquake);
                 count++;

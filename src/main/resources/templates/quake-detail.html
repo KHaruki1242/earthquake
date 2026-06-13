@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>⚡ 地震詳細情報</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; background-color: #f5f7fa; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .back-link { display: inline-block; margin-bottom: 20px; color: #007bff; text-decoration: none; font-weight: bold; }
+        .info-box { background: #eef2f5; padding: 15px; border-radius: 6px; margin-bottom: 20px; }
+        .detail-box { background: #f9fafb; padding: 15px; border-radius: 6px; border: 1px solid #e1e8ed; max-height: 400px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a th:href="@{/quake}" class="back-link">← 一覧に戻る</a>
+        
+        <h1 th:text="${quake.epicenter} + 'の地震詳細'"></h1>
+        
+        <div class="info-box">
+            <p><strong>発生時刻:</strong> <span th:text="${#temporals.format(quake.occurrenceTime, 'yyyy/MM/dd HH:mm:ss')}"></span></p>
+            <p><strong>マグニチュード:</strong> <span th:text="${quake.magnitude}"></span></p>
+            <p><strong>最大震度:</strong> <span th:text="'震度' + ${quake.maxIntensity}"></span></p>
+        </div>
+
+		<h3>各地の震度・観測点データ</h3>
+		        <div class="detail-box">
+		            
+		            <div th:if="${shindoOther != null and !shindoOther.empty}" style="margin-bottom: 15px;">
+		                <h4 style="color: #ef4444; margin: 5px 0; font-size: 1.1em;">■ 震度4以上</h4>
+		                <div style="padding-left: 10px; color: #4b5563; font-size: 0.95em;">
+		                    <span th:each="addr : ${shindoOther}" th:text="${addr} + ' '" style="margin-right: 10px; display: inline-block;"></span>
+		                </div>
+		                <hr style="border: 0; border-top: 1px solid #e1e8ed; margin: 15px 0;">
+		            </div>
+
+		            <div style="margin-bottom: 15px;">
+		                <h4 style="color: #d97706; margin: 5px 0; font-size: 1.1em;">■ 震度3</h4>
+		                <div style="padding-left: 10px; color: #4b5563; font-size: 0.95em;">
+		                    <p th:if="${shindo3.empty}" style="color: #9ca3af; margin: 0;">該当地域なし</p>
+		                    <span th:each="addr : ${shindo3}" th:text="${addr}" style="margin-right: 10px; display: inline-block;"></span>
+		                </div>
+		            </div>
+
+		            <hr style="border: 0; border-top: 1px solid #e1e8ed; margin: 15px 0;">
+
+		            <div style="margin-bottom: 15px;">
+		                <h4 style="color: #3b82f6; margin: 5px 0; font-size: 1.1em;">■ 震度2</h4>
+		                <div style="padding-left: 10px; color: #4b5563; font-size: 0.95em;">
+		                    <p th:if="${shindo2.empty}" style="color: #9ca3af; margin: 0;">該当地域なし</p>
+		                    <span th:each="addr : ${shindo2}" th:text="${addr}" style="margin-right: 10px; display: inline-block;"></span>
+		                </div>
+		            </div>
+
+		            <hr style="border: 0; border-top: 1px solid #e1e8ed; margin: 15px 0;">
+
+		            <div>
+		                <h4 style="color: #6b7280; margin: 5px 0; font-size: 1.1em;">■ 震度1</h4>
+		                <div style="padding-left: 10px; color: #4b5563; font-size: 0.95em;">
+		                    <p th:if="${shindo1.empty}" style="color: #9ca3af; margin: 0;">該当地域なし</p>
+		                    <span th:each="addr : ${shindo1}" th:text="${addr}" style="margin-right: 10px; display: inline-block;"></span>
+		                </div>
+		            </div>
+
+		        </div>
+</html>

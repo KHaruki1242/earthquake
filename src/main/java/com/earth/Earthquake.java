@@ -20,6 +20,9 @@ public class Earthquake {
     private LocalDateTime occurrenceTime; // 発生時刻
     private String epicenter;            // 震源地
     private Double magnitude;            // マグニチュード (例: 4.5)
-    private Integer maxIntensity;        // 最大震度 (数字で管理、例: 3, 4, 5... P2P地震情報の仕様に合わせます)
+    private Integer maxIntensity;   // 最大震度 (数字で管理、例: 3, 4, 5... P2P地震情報の仕様に合わせます)
+ // (既存のフィールドの下に追加)
+    @jakarta.persistence.Column(length = 65535) // 長いテキストを入れられるようにする
+    private String detailJson; // 各地の震度情報（生データ保持用）
 
 }
