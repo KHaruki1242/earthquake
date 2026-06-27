@@ -35,15 +35,57 @@
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1>⚡ 最新の地震情報</h1>
-            <form th:action="@{/quake/update}" method="post">
-                <button type="submit" class="btn-update">🔄 最新情報に更新</button>
-            </form>
+		<div class="header">
+		            <h1>⚡ 最新の地震情報</h1>
+		            <!-- 💡 修正：現在の年月を隠しパラメータ(hidden)として一緒に送信する -->
+		            <form th:action="@{/quake/update}" method="post">
+		                <input type="hidden" name="year" th:value="${selectedYear}">
+		                <input type="hidden" name="month" th:value="${selectedMonth}">
+		                <button type="submit" class="btn-update">🔄 最新情報に更新</button>
+		            </form>
+		        </div>
+
+        <!-- 💡 連動版：年と月の絞り込みボタンエリア -->
+        <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-align: left;">
+            
+            <!-- 年の選択 -->
+            <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 15px;">
+                <span style="font-weight: bold; font-size: 0.9em; color: #4b5563; min-width: 70px;">年を選択:</span>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <a th:href="@{/quake(year=2026, month=${selectedMonth})}" 
+                       th:style="${selectedYear == 2026} 
+                                 ? 'background: #007bff; color: white; border: none; padding: 5px 14px; border-radius: 4px; font-size: 0.85em; font-weight: bold; text-decoration: none;' 
+                                 : 'background: #e5e7eb; color: #374151; border: none; padding: 5px 14px; border-radius: 4px; font-size: 0.85em; text-decoration: none;'">2026年</a>
+                    
+                    <a th:href="@{/quake(year=2025, month=${selectedMonth})}" 
+                       th:style="${selectedYear == 2025} 
+                                 ? 'background: #007bff; color: white; border: none; padding: 5px 14px; border-radius: 4px; font-size: 0.85em; font-weight: bold; text-decoration: none;' 
+                                 : 'background: #e5e7eb; color: #374151; border: none; padding: 5px 14px; border-radius: 4px; font-size: 0.85em; text-decoration: none;'">2025年</a>
+                    
+                    <a th:href="@{/quake(year=2024, month=${selectedMonth})}" 
+                       th:style="${selectedYear == 2024} 
+                                 ? 'background: #007bff; color: white; border: none; padding: 5px 14px; border-radius: 4px; font-size: 0.85em; font-weight: bold; text-decoration: none;' 
+                                 : 'background: #e5e7eb; color: #374151; border: none; padding: 5px 14px; border-radius: 4px; font-size: 0.85em; text-decoration: none;'">2024年</a>
+                </div>
+            </div>
+            
+            <!-- 月の選択 -->
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <span style="font-weight: bold; font-size: 0.9em; color: #4b5563; min-width: 70px;">月を選択:</span>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <a th:each="m : ${#numbers.sequence(1, 12)}" 
+                       th:href="@{/quake(year=${selectedYear}, month=${m})}"
+                       th:text="${m} + '月'"
+                       th:style="${m == selectedMonth} 
+                                 ? 'background: #007bff; color: white; border: none; padding: 5px 12px; border-radius: 4px; font-size: 0.85em; font-weight: bold; text-decoration: none;' 
+                                 : 'background: #e5e7eb; color: #374151; border: none; padding: 5px 12px; border-radius: 4px; font-size: 0.85em; text-decoration: none;'">
+                    </a>
+                </div>
+            </div>
         </div>
 
         <div th:if="${quakes == null or quakes.empty}" style="background: white; padding: 30px; text-align: center; border-radius: 6px;">
-            <p style="color: #6b7280; font-size: 1.1em;">データがありません。右上のボタンを押して最新情報を取得してください。</p>
+            <p style="color: #6b7280; font-size: 1.1em;">データがありません。選択した年月のデータがないか、右上のボタンを押して最新情報を取得してください。</p>
         </div>
 
         <table th:if="${quakes != null and !quakes.empty}">
@@ -55,27 +97,51 @@
                     <th style="width: 100px; text-align: center;">最大震度</th>
                 </tr>
             </thead>
-			<tbody>
-			                <tr th:each="q : ${quakes}" th:classappend="${q.maxIntensity >= 4} ? 'warning-highlight' : ''">
-			                    <td class="time-cell" th:text="${#temporals.format(q.occurrenceTime, 'yyyy/MM/dd HH:mm:ss')}"></td>
-			                    
-			                    <td class="epicenter-cell">
-			                        <span th:if="${q.epicenter == null or q.epicenter == '' or q.epicenter == '不明'}" style="color: #9ca3af; font-style: italic;">遠地地震（震源地不明）</span>
-			                        <a th:if="${q.epicenter != null and q.epicenter != '' and q.epicenter != '不明'}" 
-			                           th:href="@{/quake/detail/{id}(id=${q.id})}" th:text="${q.epicenter}" style="color: #007bff; text-decoration: none;"></a>
-			                    </td>
-			                    
-			                    <td th:text="${q.magnitude == null or q.magnitude <= -1.0} ? '不明' : ${q.magnitude}"></td>
-			                    
-			                    <td style="text-align: center;">
-			                        <span class="intensity-badge" 
-			                              th:classappend="${q.maxIntensity >= 4} ? 'warning-badge' : ''"
-			                              th:text="'震度' + ${q.maxIntensity}">
-			                        </span>
-			                    </td>
-			                </tr>
-			            </tbody>
+            <tbody>
+                <tr th:each="q : ${quakes}" th:classappend="${q.maxIntensity >= 4} ? 'warning-highlight' : ''">
+                    <td class="time-cell" th:text="${#temporals.format(q.occurrenceTime, 'yyyy/MM/dd HH:mm:ss')}"></td>
+                    
+                    <td class="epicenter-cell">
+                        <span th:if="${q.epicenter == null or q.epicenter == '' or q.epicenter == '不明'}" style="color: #9ca3af; font-style: italic;">遠地地震（震源地不明）</span>
+                        <a th:if="${q.epicenter != null and q.epicenter != '' and q.epicenter != '不明'}" 
+                           th:href="@{/quake/detail/{id}(id=${q.id})}" th:text="${q.epicenter}" style="color: #007bff; text-decoration: none;"></a>
+                    </td>
+                    
+                    <td th:text="${q.magnitude == null or q.magnitude <= -1.0} ? '不明' : ${q.magnitude}"></td>
+                    
+                    <td style="text-align: center;">
+                        <span class="intensity-badge" 
+                              th:classappend="${q.maxIntensity >= 4} ? 'warning-badge' : ''"
+                              th:text="'震度' + ${q.maxIntensity}">
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
         </table>
+
+        <!-- 💡 追加完了：ページネーションボタンエリア（データが2ページ以上あるときだけ自動出現） -->
+        <div th:if="${totalPages > 1}" style="margin-top: 20px; display: flex; justify-content: center; gap: 5px; margin-bottom: 30px;">
+            
+            <!-- 「前へ」ボタン -->
+            <a th:if="${currentPage > 0}" 
+               th:href="@{/quake(year=${selectedYear}, month=${selectedMonth}, page=${currentPage - 1})}"
+               style="background: white; color: #007bff; border: 1px solid #e1e8ed; padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 0.9em;">&laquo; 前へ</a>
+
+            <!-- 1, 2, 3... ページ番号 -->
+            <a th:each="i : ${#numbers.sequence(0, totalPages - 1)}" 
+               th:href="@{/quake(year=${selectedYear}, month=${selectedMonth}, page=${i})}"
+               th:text="${i + 1}"
+               th:style="${i == currentPage} 
+                         ? 'background: #007bff; color: white; border: 1px solid #007bff; padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 0.9em; font-weight: bold;' 
+                         : 'background: white; color: #374151; border: 1px solid #e1e8ed; padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 0.9em;'">
+            </a>
+
+            <!-- 「次へ」ボタン -->
+            <a th:if="${currentPage < totalPages - 1}" 
+               th:href="@{/quake(year=${selectedYear}, month=${selectedMonth}, page=${currentPage + 1})}"
+               style="background: white; color: #007bff; border: 1px solid #e1e8ed; padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 0.9em;">次へ &raquo;</a>
+        </div>
+
     </div>
 </body>
 </html>

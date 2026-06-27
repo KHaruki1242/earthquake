@@ -1,11 +1,10 @@
 package com.earth;
 
-import java.util.List;
-
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class EarthquakeController {
@@ -20,21 +19,58 @@ public class EarthquakeController {
     }
 
     // 💡 地震情報の一覧画面を表示 (http://localhost:8080/quake)
+ // 💡 修正：年月フィルター対応版の一覧画面
+ // 💡 最終進化版：年月フィルター ＆ ページネーション対応
     @GetMapping("/quake")
-    public String showQuakeList(Model model) {
-        // 💡 修正：最新順で取得するように変更！
-        List<Earthquake> quakes = earthquakeRepository.findAllByOrderByOccurrenceTimeDesc();
-        model.addAttribute("quakes", quakes);
+    public String showQuakeList(
+            @org.springframework.web.bind.annotation.RequestParam(value = "year", required = false) Integer year,
+            @org.springframework.web.bind.annotation.RequestParam(value = "month", required = false) Integer month,
+            @org.springframework.web.bind.annotation.RequestParam(value = "page", defaultValue = "0") int page, // ページ番号（0からスタート）
+            Model model) {
+        
+        if (year == null) year = 2026;
+        if (month == null) month = 6;
+
+        java.time.LocalDateTime start = java.time.LocalDateTime.of(year, month, 1, 0, 0, 0);
+        java.time.YearMonth yearMonth = java.time.YearMonth.of(year, month);
+        java.time.LocalDateTime end = java.time.LocalDateTime.of(year, month, yearMonth.lengthOfMonth(), 23, 59, 59);
+
+        // 💡 1ページあたり「10件」ずつ表示する設定を作成
+        org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(page, 10);
+        
+        // DBからその期間のデータをページング付きで取得（これで10件制限を突破して過去データもすべて追えます）
+        org.springframework.data.domain.Page<Earthquake> quakePage = earthquakeRepository.findByOccurrenceTimeBetweenOrderByOccurrenceTimeDesc(start, end, pageable);
+        
+        // 画面には、そのページのリスト部分を渡す
+        model.addAttribute("quakes", quakePage.getContent());
+        
+        // 💡 ページ連動に必要な情報を画面に渡す
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", quakePage.getTotalPages());
+        model.addAttribute("selectedYear", year);
+        model.addAttribute("selectedMonth", month);
+        
         return "quake-list";
     }
-
+    
+    
     // 💡 最新データをAPIから取得してDBを更新するボタン用
     @PostMapping("/quake/update")
-    public String updateEarthquakes() {
-        // サービスを呼び出して最新10件を取得・保存
-        earthquakeService.fetchLatestEarthquakes();
+    public String updateQuake(
+            @RequestParam(value = "year", required = false) Integer year,
+            @RequestParam(value = "month", required = false) Integer month) {
         
-        // 処理が終わったら一覧画面にリダイレクト
+        System.out.println("📥 更新リクエストを受信しました: year=" + year + ", month=" + month);
+        
+        // 1. 指定された年月のデータをAPIから根こそぎ取得してDBに保存
+        earthquakeService.fetchLatestEarthquakes(year, month);
+        
+        // 2. 年月が指定されていた場合は、その年月の画面（例: /quake?year=2026&month=5）に戻す
+        if (year != null && month != null) {
+            return "redirect:/quake?year=" + year + "&month=" + month;
+        }
+        
+        // 年月がない場合はデフォルトの最新画面に戻す
         return "redirect:/quake";
     }
     

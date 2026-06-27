@@ -13,7 +13,7 @@
 </head>
 <body>
     <div class="container">
-        <a th:href="@{/quake}" class="back-link">← 一覧に戻る</a>
+		<a class="back-link" th:href="@{/quake(year=${param.year}, month=${param.month})}">🔙 一覧に戻る</a>
         
         <h1 th:text="${quake.epicenter} + 'の地震詳細'"></h1>
         

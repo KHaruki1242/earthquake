@@ -2,6 +2,7 @@ package com.earth;
 
 import java.time.LocalDateTime;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -22,7 +23,6 @@ public class Earthquake {
     private Double magnitude;            // マグニチュード (例: 4.5)
     private Integer maxIntensity;   // 最大震度 (数字で管理、例: 3, 4, 5... P2P地震情報の仕様に合わせます)
  // (既存のフィールドの下に追加)
-    @jakarta.persistence.Column(length = 65535) // 長いテキストを入れられるようにする
-    private String detailJson; // 各地の震度情報（生データ保持用）
-
+    @Column(columnDefinition = "TEXT") // 💡 H2やMySQL等で数百万文字まで入るデータ型に指定します
+    private String detailJson;
 }
